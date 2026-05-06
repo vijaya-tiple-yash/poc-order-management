@@ -38,7 +38,7 @@ describe('CartSidebar', () => {
     const onUpdate = vi.fn();
     const cart = { ...mockCart, items: [{ ...mockCart.items[0], quantity: 3 }] };
     render(<CartSidebar cart={cart} onUpdate={onUpdate} onRemove={vi.fn()} />);
-    fireEvent.click(screen.getByText('-'));
+    fireEvent.click(screen.getByText('−'));
     expect(onUpdate).toHaveBeenCalledWith('i1', 2);
   });
 
