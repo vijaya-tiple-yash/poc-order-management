@@ -20,6 +20,8 @@ router.post('/', handle(req => {
   return orderService.createOrder(sessionId, userId);
 }, 201));
 
+router.get('/', handle(req => orderService.listOrders()));
+
 router.get('/:orderId', handle(req => orderService.getOrder(req.params.orderId)));
 
 module.exports = router;

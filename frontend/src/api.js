@@ -2,6 +2,8 @@ import axios from 'axios';
 
 const api = axios.create({ baseURL: 'http://localhost:3000/api/v1' });
 
+export const getOrders = () => api.get('/orders').then(r => r.data);
+export const getProducts = () => api.get('/products').then(r => r.data);
 export const getCart = (sessionId) => api.get(`/cart/${sessionId}`).then(r => r.data);
 export const addItem = (sessionId, item) => api.post(`/cart/${sessionId}/items`, item).then(r => r.data);
 export const updateItem = (sessionId, itemId, quantity) => api.put(`/cart/${sessionId}/items/${itemId}`, { quantity }).then(r => r.data);

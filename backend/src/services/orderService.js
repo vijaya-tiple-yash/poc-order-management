@@ -21,10 +21,14 @@ function createOrder(sessionId, userId) {
   return order;
 }
 
+function listOrders() {
+  return [...orders].reverse(); // newest first
+}
+
 function getOrder(orderId) {
   const order = orders.find(o => o.orderId === orderId);
   if (!order) throw { status: 404, message: 'Order not found' };
   return order;
 }
 
-module.exports = { createOrder, getOrder };
+module.exports = { createOrder, getOrder, listOrders };

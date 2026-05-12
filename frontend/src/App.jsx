@@ -1,49 +1,39 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import * as api from './api';
-import CartSidebar from './components/CartSidebar';
-import CouponInput from './components/CouponInput';
-import CheckoutButton from './components/CheckoutButton';
+import Navbar from './components/Navbar';
+import ProductList from './pages/ProductList';
+import CartPage from './pages/CartPage';
+import OrderSuccess from './pages/OrderSuccess';
+import OrderList from './pages/OrderList';
+import OrderDetail from './pages/OrderDetail';
 
 const SESSION_ID = 'demo-session';
 
 export default function App() {
-  const [cart, setCart] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    api.getCart(SESSION_ID)
-      .then(async (data) => {
-        // Seed a demo item if cart is empty so the sidebar is visible
-        if (data.items.length === 0) {
-          const seeded = await api.addItem(SESSION_ID, { productId: 'p1', name: 'Wireless Headphones', price: 999, quantity: 1 });
-          return seeded;
-        }
-        return data;
-      })
-      .then(setCart)
-      .catch(() => setCart({ items: [], subtotal: 0, discount: 0, total: 0 }));
+    const refresh = () => {
+      api.getCart(SESSION_ID)
+        .then(cart => setCartCount(cart.items.reduce((sum, i) => sum + i.quantity, 0)))
+        .catch(() => {});
+    };
+    refresh();
+    const interval = setInterval(refresh, 2000);
+    return () => clearInterval(interval);
   }, []);
 
-  const handleUpdate = (itemId, qty) =>
-    api.updateItem(SESSION_ID, itemId, qty).then(setCart);
-
-  const handleRemove = (itemId) =>
-    api.removeItem(SESSION_ID, itemId).then(setCart);
-
-  const handleApplyCoupon = (code) =>
-    api.applyCoupon(SESSION_ID, code).then(setCart);
-
-  const handleCheckout = () =>
-    api.placeOrder(SESSION_ID, 'guest');
-
   return (
-    <div className="min-h-screen bg-gray-50 flex items-start justify-center py-10 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-md p-6 space-y-6">
-        <h1 className="text-2xl font-bold text-gray-800">🛒 Shopping Cart</h1>
-        <CartSidebar cart={cart} onUpdate={handleUpdate} onRemove={handleRemove} />
-        <hr className="border-gray-200" />
-        <CouponInput onApply={handleApplyCoupon} />
-        <CheckoutButton cart={cart} onCheckout={handleCheckout} />
-      </div>
-    </div>
+    <BrowserRouter>
+      <Navbar cartCount={cartCount} />
+      <Routes>
+        <Route path="/" element={<ProductList />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+        <Route path="/orders" element={<OrderList />} />
+        <Route path="/orders/:orderId" element={<OrderDetail />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
